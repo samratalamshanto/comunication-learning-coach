@@ -1,0 +1,18 @@
+{
+  "name": "fluent-audio-generator",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "generate": "cd ../.. && scripts/audio-generator/node_modules/.bin/tsx scripts/audio-generator/generate-neural-audio.ts"
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "@huggingface/transformers": "3.8.1",
+    "kokoro-js": "^1.2.1",
+    "phonemizer": "1.2.1",
+    "tsx": "^4.23.15"
+  }
+}

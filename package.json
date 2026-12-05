@@ -12,7 +12,7 @@
     "start": "npx serve out",
     "predev": "node scripts/prepare-speech.mjs",
     "prebuild": "node scripts/prepare-speech.mjs",
-    "generate-audio": "tsx scripts/generate-neural-audio.ts",
+    "generate-audio": "npm --prefix scripts/audio-generator run generate --",
     "verify:build": "npm run lint && npm run typecheck && npm run build"
   },
   "keywords": [],
@@ -31,8 +31,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@breezystack/lamejs": "^1.2.7",
-    "@huggingface/transformers": "3.8.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.11",
@@ -40,10 +38,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.0",
-    "kokoro-js": "^1.2.1",
-    "phonemizer": "1.2.1",
     "tailwindcss": "^4.3.5",
-    "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   },
   "engines": {
