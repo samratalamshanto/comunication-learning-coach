@@ -32,8 +32,8 @@ Requires Python and pdftotext. Raw extracts and inventory are saved privately un
 The app follows the DSE Trade Helper GitHub-to-Vercel deployment pattern.
 
 1. Create a personal GitHub repository. Add it as the remote for this local repository and push the existing `main` branch only after reviewing the content.
-2. In Vercel, import the GitHub repository. Choose the Hobby plan if eligible for personal, noncommercial use. The root is this repository; the preset is Next.js and the Node version is 24.x.
-3. The checked-in `vercel.json` installs locked dependencies, runs lint, TypeScript and the production build, then publishes `out/`. No environment variables, databases, API tokens or speech model downloads are needed.
+2. In Vercel, import the GitHub repository. Choose the Hobby plan if eligible for personal, noncommercial use. The root is this repository; select the Other framework preset and Node.js 24.x. Fluent is a Next.js static export, so the deployment serves the generated HTML and assets rather than using the Next.js server adapter.
+3. The checked-in `vercel.json` installs locked dependencies, runs lint, TypeScript and the production build, then publishes `out/` using the Other preset. Keep the output directory as `out`; the checked-in configuration overrides dashboard defaults. No environment variables, databases, API tokens or speech model downloads are needed.
 4. Connect production to `main`. Vercel creates preview deployments for other branches and a production deployment for changes merged or pushed to `main`.
 5. For future changes, create a branch and open a pull request. Wait for the GitHub Actions **Build and browser tests** check, inspect the Vercel preview, then merge to `main`. Require that check via GitHub branch protection where your repository plan supports it. Direct pushes may deploy before the GitHub browser suite finishes; use the reviewed PR flow to avoid that.
 6. Check the deployed site: dashboard, lessons, listening, practice and storage. Roll back using Vercel's prior deployment if needed.
