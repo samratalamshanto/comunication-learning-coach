@@ -11,7 +11,7 @@ Open http://localhost:3000. For a static production preview, run `npm run build`
 
 ## Content
 
-21 curated lessons across seven categories and 15 vocabulary expressions. Lessons reference the seven English communication PDFs where verified; additional email, meeting and IT exercises are original supplementary teaching material. The resource extraction script reads the original files without modifying them:
+35 curated lessons across seven categories and 48 vocabulary expressions, including an ordered ten-lesson My Class Notes path from 11 handwritten photos. Lessons reference the eight English communication PDFs where verified; additional email, meeting and IT exercises are original supplementary teaching material. The resource extraction script reads the original files without modifying them:
 
 `python3 scripts/extract-resources.py /home/bs01672/Downloads/Learning`
 
@@ -29,7 +29,18 @@ Requires Python and pdftotext. Raw extracts and inventory are saved privately un
 
 ## Deployment
 
-Create a personal GitHub repository, initialize git in this application directory, review tracked files, commit and push to that repository. Do not add original PDFs or private extraction artifacts. Import the repository into Vercel, select Next.js, use npm ci and npm run build, and select the Hobby plan if eligible. No environment variables or backend services are required. Vercel Hobby is subject to personal/noncommercial eligibility and usage limits: https://vercel.com/docs/plans/hobby.
+The app follows the DSE Trade Helper GitHub-to-Vercel deployment pattern.
+
+1. Create a personal GitHub repository. Add it as the remote for this local repository and push the existing `main` branch only after reviewing the content.
+2. In Vercel, import the GitHub repository. Choose the Hobby plan if eligible for personal, noncommercial use. The root is this repository; the preset is Next.js and the Node version is 24.x.
+3. The checked-in `vercel.json` installs locked dependencies, runs lint, TypeScript and the production build, then publishes `out/`. No environment variables, databases, API tokens or speech model downloads are needed.
+4. Connect production to `main`. Vercel creates preview deployments for other branches and a production deployment for changes merged or pushed to `main`.
+5. For future changes, create a branch and open a pull request. Wait for the GitHub Actions **Build and browser tests** check, inspect the Vercel preview, then merge to `main`. Require that check via GitHub branch protection where your repository plan supports it. Direct pushes may deploy before the GitHub browser suite finishes; use the reviewed PR flow to avoid that.
+6. Check the deployed site: dashboard, lessons, listening, practice and storage. Roll back using Vercel's prior deployment if needed.
+
+CI runs on pull requests to main, pushes to main, and manual workflow dispatch. It uses Node 24, npm ci, ESLint, TypeScript, static export, then Playwright against the built static site. No external deployment credentials are stored here.
+
+Official references: https://vercel.com/docs/git/vercel-for-github and https://vercel.com/docs/plans/hobby. Hobby usage and personal/noncommercial eligibility limits apply. Keep original documents, model downloads, and private work notes outside the tracked/public content.
 
 ## Data and browser support
 
@@ -37,7 +48,7 @@ Learning data is stored in IndexedDB and theme preferences in localStorage. Use 
 
 ## Verification
 
-Run npm run lint, npm run typecheck, npm run build and npm test (with the dev server running on port 3000 and Chrome installed).
+Run `npm run verify:build` and `npm test` with the dev server running on port 3000 and Chrome installed. For a production-output CI check locally, run `CI=true FLUENT_BROWSER_CHANNEL=chrome npm test` after building. GitHub Actions installs its own Chromium browser.
 
 ## Audio generation
 

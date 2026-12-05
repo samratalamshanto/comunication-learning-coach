@@ -9,6 +9,7 @@ test('daily learning journey and persistence',async({page})=>{
  await page.getByRole('button',{name:'Mark as complete'}).click();
  await expect(page.getByRole('button',{name:'Completed ✓'})).toBeVisible();
  await page.getByRole('button',{name:'Save lesson',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Remove saved lesson',exact:true})).toBeVisible();
  await page.reload();
  await page.getByRole('link',{name:'Saved Lessons'}).click();
  await expect(page.getByRole('heading',{name:'Recommend with PREP'})).toBeVisible();
@@ -48,7 +49,8 @@ test('mobile layout and category filter',async({page})=>{
  await page.getByRole('button',{name:'Open navigation'}).click();
  await page.getByRole('link',{name:'Learning Library'}).click();
  await page.getByLabel('Category',{exact:true}).selectOption('Professional Email Writing');
- await expect(page.getByText('2 lessons',{exact:true})).toBeVisible();
+ await expect(page.getByText('3 lessons',{exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Close conversations and follow up naturally'})).toBeVisible();
 });
 test('speech controls and speed using a controlled browser voice',async({page})=>{
  await page.addInitScript(()=>{
@@ -149,4 +151,63 @@ test('speaking challenge records and plays back a local clip',async({browser})=>
  await page.getByRole('button',{name:'Discard recording'}).click();
  await expect(clip).toHaveCount(0);
  await context.close();
+});
+test('new public speaking and business vocabulary material is discoverable',async({page})=>{
+ await page.goto('/lessons/');
+ await page.getByPlaceholder('Search lessons...').fill('Open a speech');
+ await page.getByRole('button',{name:'Open',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Open a speech with confidence'})).toBeVisible();
+ await expect(page.getByText('Today I would like to talk about…',{exact:true})).toBeVisible();
+ await page.getByRole('link',{name:'Learning Library'}).click();
+ await page.getByPlaceholder('Search lessons...').fill('Close a speech');
+ await page.getByRole('button',{name:'Open',exact:true}).click();
+ await expect(page.getByText('Thank you for your time and attention.',{exact:true})).toBeVisible();
+ await page.getByRole('link',{name:'Vocabulary'}).click();
+ await page.getByLabel('Vocabulary group').selectOption('Public speaking');
+ await expect(page.getByRole('heading',{name:'Signposting',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Feasible',exact:true})).toHaveCount(0);
+ await page.getByLabel('Vocabulary group').selectOption('Business English');
+ await page.getByPlaceholder('Search vocabulary...').fill('Feasible');
+ await expect(page.getByRole('heading',{name:'Feasible',exact:true})).toBeVisible();
+ await expect(page.getByText('Source: 20 Business Vocabulary - Challenges and Action.pdf',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Mark as learned'}).click();
+ await expect(page.getByRole('button',{name:'Learned ✓'})).toBeVisible();
+});
+test('class notes form a sequential learning path with lesson guide',async({page})=>{
+ await page.goto('/lessons/');
+ await page.getByRole('button',{name:'View learning path'}).click();
+ await expect(page.getByLabel('Category',{exact:true})).toHaveValue('My Class Notes');
+ await expect(page.getByText('10 lessons',{exact:true})).toBeVisible();
+ const titles=await page.locator('.lesson-card h3').allTextContents();
+ expect(titles[0]).toBe('Lead with the headline');
+ expect(titles.at(-1)).toBe('Close conversations and follow up naturally');
+ await page.getByRole('button',{name:'Open',exact:true}).first().click();
+ await expect(page.getByText('Class note 1 of 10',{exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'In this lesson'})).toBeVisible();
+ await page.getByRole('button',{name:'Next lesson'}).click();
+ await expect(page.getByRole('heading',{name:'Start everyday professional conversations'})).toBeVisible();
+ await page.getByRole('button',{name:'Previous'}).click();
+ await expect(page.getByRole('heading',{name:'Lead with the headline'})).toBeVisible();
+ await page.getByRole('button',{name:'Back to library'}).click();
+ await expect(page.getByLabel('Category',{exact:true})).toHaveValue('My Class Notes');
+});
+test('all navigation pages fit desktop and mobile viewports',async({page})=>{
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:900});
+  for(const route of ['', 'lessons','practice','communication','listening','vocabulary','progress','recommendations','saved','settings']){
+   await page.goto('/'+(route?route+'/':''));
+   await expect(page.locator('main h1')).toBeVisible();
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth),route+' width '+width).toBeLessThanOrEqual(width);
+  }
+  await page.goto('/lessons/');
+  await page.getByRole('button',{name:'Open',exact:true}).first().click();
+  await expect(page.locator('.lesson-guide')).toBeVisible();
+  const layout=await page.locator('.lesson-layout').evaluate(el=>{const a=el.querySelector('.reading')!.getBoundingClientRect(),b=el.querySelector('.lesson-guide')!.getBoundingClientRect();return {aRight:a.right,aBottom:a.bottom,bLeft:b.left,bTop:b.top}});
+  if(width===1440)expect(layout.bLeft).toBeGreaterThan(layout.aRight);
+  else expect(layout.bTop).toBeGreaterThan(layout.aBottom);
+  await page.goto('/practice/');
+  await page.getByRole('button',{name:'Practice for 2 Minutes'}).click();
+  await expect(page.getByRole('button',{name:'Complete Practice'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+ }
 });
