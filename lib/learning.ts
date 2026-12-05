@@ -1,0 +1,13 @@
+import { lessons } from '@/data/lessons';
+import type { Records } from './storage';
+export function recommendations(data:Records){
+ const recent=data.practice.slice(-5);
+ return lessons.map(lesson=>({lesson,score:(data.completed.some(c=>c.id===lesson.id)?0:5)+(recent.some(p=>p.lesson===lesson.id&&p.difficulty==='Difficult')?10:0)-(recent.filter(p=>p.lesson===lesson.id).length*2),reason:recent.some(p=>p.lesson===lesson.id&&p.difficulty==='Difficult')?'Revisit a topic you found challenging.':data.completed.some(c=>c.id===lesson.id)?'Refresh your skills.':'Explore a lesson you have not completed.'})).sort((a,b)=>b.score-a.score);
+}
+export function randomLesson(data:Records){const recent=new Set(data.practice.slice(-5).map(p=>p.lesson));const pool=lessons.filter(l=>!recent.has(l.id));return (pool.length?pool:lessons)[Math.floor(Math.random()*(pool.length||lessons.length))]}
+export function dayLabel(date:Date){return date.toLocaleDateString('en-CA')}
+export function activity(data:Records,days:number){return Array.from({length:days},(_,i)=>{const d=new Date();d.setDate(d.getDate()-days+1+i);const day=dayLabel(d);return {day,label:d.toLocaleDateString('en',{weekday:'short'}),count:[...data.practice,...data.completed].filter(r=>dayLabel(new Date(r.date))===day).length}})}
+export function streak(data:Records){const days=new Set([...data.practice,...data.completed].map(r=>dayLabel(new Date(r.date))));const date=new Date();if(!days.has(dayLabel(date)))date.setDate(date.getDate()-1);let n=0;while(days.has(dayLabel(date))){n++;date.setDate(date.getDate()-1)}return n}
+export function improve(input:string){const rules:[RegExp,string,string][]=[[/\bASAP\b/gi,'as soon as possible','Expand abbreviations.'],[/\bI want you to\b/gi,'Could you please','Make requests courteous.'],[/\bYou must\b/gi,'Please','Use a respectful request.'],[/\bcan't\b/gi,'cannot','Use a more formal contraction-free form.'],[/\bHey\b/gi,'Hello','Use a professional greeting.'],[/\bthx\b/gi,'thank you','Spell out shorthand.'],[/\bFYI\b/gi,'For your information','Expand shorthand.']];
+ let professional=input.trim().replace(/\s+$/,'');const changes:string[]=[];for(const [pattern,replacement,reason] of rules){const next=professional.replace(pattern,replacement);if(next!==professional)changes.push(reason);professional=next}
+ const clear=professional.replace(/[ \t]{2,}/g,' ').replace(/\s+([,.!?])/g,'$1');const concise=clear.replace(/\b(in order to)\b/gi,'to').replace(/\bat this point in time\b/gi,'now').replace(/\bI just wanted to\b/gi,'I would like to');return {professional,clear,concise,changes:changes.length?changes:['No matching tone rules. Check whether your message includes a clear request, context and deadline.']}}

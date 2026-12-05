@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+codex-workspace/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.env*
+
+public/speech/
