@@ -11,3 +11,5 @@
 .grid>.card>.tag{align-self:flex-start}.tools-grid{align-items:stretch}.tools-grid>.card{margin-bottom:0}progress{appearance:none;border:0;border-radius:9px;height:8px;background:var(--soft);overflow:hidden}progress::-webkit-progress-bar{background:var(--soft);border-radius:9px}progress::-webkit-progress-value{background:var(--accent);border-radius:9px}progress::-moz-progress-bar{background:var(--accent);border-radius:9px}
 
 .assessment{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:20px 0 0}.timer-card>progress{width:100%;max-width:200px}@media(min-width:721px){.timer-card{position:sticky;top:20px}}
+
+.transition-group{margin-bottom:20px}.transition-group .grid{margin:16px 0}.transition-group details{margin:16px 0}.transition-group summary{cursor:pointer;font-weight:600}

@@ -1,9 +1,10 @@
 import { openDB } from 'idb';
 import { z } from 'zod';
 import { lessons, vocabulary } from '@/data/lessons';
+import { transitionGroups } from '@/data/transitions';
 const id = z.string().min(1).max(100);
 const lessonId = id.refine(value=>lessons.some(l=>l.id===value));
-const vocabularyId = id.refine(value=>vocabulary.some(v=>v.id===value));
+const vocabularyId = id.refine(value=>vocabulary.some(v=>v.id===value)||transitionGroups.some(g=>g.id===value));
 const date = z.string().datetime();
 export const limits = {practice:200,completed:100,favorites:50,vocabulary:500};
 export const schema = z.object({

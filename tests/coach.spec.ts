@@ -194,7 +194,7 @@ test('class notes form a sequential learning path with lesson guide',async({page
 test('all navigation pages fit desktop and mobile viewports',async({page})=>{
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
-  for(const route of ['', 'lessons','practice','communication','listening','vocabulary','progress','recommendations','saved','settings']){
+  for(const route of ['', 'lessons','practice','communication','listening','vocabulary','transitions','progress','recommendations','saved','settings']){
    await page.goto('/'+(route?route+'/':''));
    await expect(page.locator('main h1')).toBeVisible();
    expect(await page.evaluate(()=>document.documentElement.scrollWidth),route+' width '+width).toBeLessThanOrEqual(width);
@@ -210,4 +210,32 @@ test('all navigation pages fit desktop and mobile viewports',async({page})=>{
   await expect(page.getByRole('button',{name:'Complete Practice'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
  }
+});
+
+test('transition alternatives, context, practice and persistent progress',async({page})=>{
+ await page.goto('/');
+ await page.getByRole('link',{name:'Transition Words & Phrases'}).click();
+ await page.getByLabel('Communication purpose').selectOption('transition-contrast');
+ await expect(page.getByRole('heading',{name:'However',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'On the other hand',exact:true})).toBeVisible();
+ await expect(page.getByText('Example: Development is complete. However, QA still has two cases to verify.',{exact:true})).toBeVisible();
+ await page.getByLabel('Communication situation').selectOption('Daily conversation');
+ await expect(page.getByRole('heading',{name:'But',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'However',exact:true})).toBeVisible();
+ await page.getByLabel('Communication situation').selectOption('Presentations');
+ await expect(page.getByText('No matching transitions')).toBeVisible();
+ await page.getByLabel('Communication situation').selectOption('All');
+ await page.getByText('Practice this purpose',{exact:true}).click();
+ await expect(page.getByText('Model answer:',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Mark purpose as learned'}).click();
+ await expect(page.getByRole('button',{name:'Learned ✓'})).toBeVisible();
+ await page.reload();
+ await page.getByLabel('Communication purpose').selectOption('transition-contrast');
+ await expect(page.getByRole('button',{name:'Learned ✓'})).toBeVisible();
+ await page.getByLabel('Search transitions').fill('nonexistent expression');
+ await expect(page.getByText('No matching transitions. Try a different word, purpose or situation.',{exact:true})).toBeVisible();
+ await page.getByRole('link',{name:'Vocabulary',exact:true}).click();
+ await expect(page.getByText('0 of 48 expressions learned',{exact:false})).toBeVisible();
+ await page.getByRole('link',{name:'My Progress'}).click();
+ await expect(page.getByText('1 of 14 transition purposes learned.',{exact:false})).toBeVisible();
 });
