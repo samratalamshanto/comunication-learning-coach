@@ -5,7 +5,7 @@ import { speechBlob } from '@/lib/speech';
 import { audioKey } from '@/lib/audio-key';
 import neuralIds from '@/data/neural-audio.json';
 type Status='idle'|'loading'|'playing'|'paused'|'unavailable';
-export default function Audio({text,label='Listen'}:{text:string,label?:string}){
+export default function Audio({text,label='Listen',autoFallback=false}:{text:string,label?:string,autoFallback?:boolean}){
  const [voices,setVoices]=useState<SpeechSynthesisVoice[]>([]);
  const [voice,setVoice]=useState('');
  const neuralAvailable=neuralIds.includes(audioKey(text));
@@ -66,7 +66,7 @@ export default function Audio({text,label='Listen'}:{text:string,label?:string})
   window.dispatchEvent(new Event('fluent-audio-start'));
   const ticket=request.current;
   if(neuralAvailable&&(voice===''||voice==='neural')){await recorded(ticket);return}
-  if(voice==='opensource'){await fallback(ticket);return}
+  if(voice==='opensource'||(autoFallback&&voice===''&&!voices.length)){await fallback(ticket);return}
   const selected=voices.find(v=>v.voiceURI===voice)??voices[0];
   if(!selected){setState('unavailable');return}
   const synth=window.speechSynthesis;
@@ -79,6 +79,6 @@ export default function Audio({text,label='Listen'}:{text:string,label?:string})
  }
  function pause(){if(player.current)player.current.pause();else window.speechSynthesis.pause();setState('paused')}
  const busy=state==='playing'||state==='paused'||state==='loading';
- const available=neuralAvailable||voices.length>0||voice==='opensource';
- return <div className="audio"><button className="button secondary" disabled={!available||state==='playing'||state==='loading'} onClick={play}><Headphones size={17}/>{state==='loading'?'Preparing audio…':state==='paused'?'Resume':label}</button>{state==='playing'&&<button className="icon" aria-label="Pause audio" onClick={pause}><Pause size={18}/></button>}{state==='paused'&&<button className="icon" aria-label="Resume audio" onClick={play}><Play size={18}/></button>}{busy&&<button className="icon" aria-label="Stop audio" onClick={()=>{release();setState('idle');setProgress(0)}}><Square size={17}/></button>}<select aria-label="Speech speed" value={rate} onChange={e=>{const next=Number(e.target.value);setRate(next);if(player.current)player.current.playbackRate=next}} disabled={state==='loading'||(busy&&engine!=='Natural English · Kokoro'&&engine!=='Basic synthetic voice · eSpeak')}>{[.75,.9,1,1.25,1.5].map(r=><option key={r} value={r}>{r}x</option>)}</select><select aria-label="Voice" value={voice} disabled={busy} onChange={e=>setVoice(e.target.value)}><option value="">{neuralAvailable?'Natural English (US)':'Device voice'}</option>{neuralAvailable&&<option value="neural">Natural English · Kokoro</option>}<option value="opensource">Basic English · eSpeak</option>{voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}</select>{busy&&<progress aria-label="Listening progress" value={progress} max={100}/>}<span role="status" className="muted">{state==='unavailable'?'Selected voice could not play. Choose another voice.':busy?engine:!available?'Natural narration is not ready. Basic voice is optional.':''}</span></div>
+ const available=neuralAvailable||voices.length>0||voice==='opensource'||autoFallback;
+ return <div className="audio"><button className="button secondary" disabled={!available||state==='playing'||state==='loading'} onClick={play}><Headphones size={17}/>{state==='loading'?'Preparing audio…':state==='paused'?'Resume':label}</button>{state==='playing'&&<button className="icon" aria-label="Pause audio" onClick={pause}><Pause size={18}/></button>}{state==='paused'&&<button className="icon" aria-label="Resume audio" onClick={play}><Play size={18}/></button>}{busy&&<button className="icon" aria-label="Stop audio" onClick={()=>{release();setState('idle');setProgress(0)}}><Square size={17}/></button>}<select aria-label="Speech speed" value={rate} onChange={e=>{const next=Number(e.target.value);setRate(next);if(player.current)player.current.playbackRate=next}} disabled={state==='loading'||(busy&&engine!=='Natural English · Kokoro'&&engine!=='Basic synthetic voice · eSpeak')}>{[.75,.9,1,1.25,1.5].map(r=><option key={r} value={r}>{r}x</option>)}</select><select aria-label="Voice" value={voice} disabled={busy} onChange={e=>setVoice(e.target.value)}><option value="">{neuralAvailable?'Natural English (US)':autoFallback?'Automatic voice':'Device voice'}</option>{neuralAvailable&&<option value="neural">Natural English · Kokoro</option>}<option value="opensource">Basic English · eSpeak</option>{voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}</select>{busy&&<progress aria-label="Listening progress" value={progress} max={100}/>}<span role="status" className="muted">{state==='unavailable'?'Selected voice could not play. Choose another voice.':busy?engine:!available?'Natural narration is not ready. Basic voice is optional.':''}</span></div>
 }

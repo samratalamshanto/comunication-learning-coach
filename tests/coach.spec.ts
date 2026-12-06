@@ -239,3 +239,35 @@ test('transition alternatives, context, practice and persistent progress',async(
  await page.getByRole('link',{name:'My Progress'}).click();
  await expect(page.getByText('1 of 14 transition purposes learned.',{exact:false})).toBeVisible();
 });
+
+test('transition layout uses available width and plays examples without a device voice',async({page})=>{
+ await page.addInitScript(()=>{
+  Object.defineProperty(window,'speechSynthesis',{value:undefined});
+  const original=window.Audio;
+  Object.defineProperty(window,'Audio',{value:class extends original {
+   constructor(src?:string){super(src);Object.defineProperty(window,'transitionPlayer',{value:this,configurable:true})}
+  }});
+ });
+ await page.setViewportSize({width:1440,height:768});
+ await page.goto('/transitions/');
+ const group=page.locator('.transition-group').first();
+ const first=group.locator('article').first();
+ const listen=first.getByRole('button',{name:'Listen to example',exact:true});
+ await expect(listen).toBeEnabled();
+ const filter=await page.getByLabel('Search transitions').locator('..').locator('..').boundingBox();
+ const groupBox=await group.boundingBox();
+ const audioBox=await listen.boundingBox();
+ expect(Math.abs(groupBox!.width-filter!.width)).toBeLessThan(2);
+ expect(audioBox!.y+audioBox!.height).toBeLessThan(768);
+ await listen.click();
+ await expect(first.getByLabel('Pause audio')).toBeVisible({timeout:20000});
+ await expect.poll(()=>page.evaluate(()=>Reflect.get(window,'transitionPlayer')?.currentTime??0)).toBeGreaterThan(0);
+ await first.getByLabel('Stop audio').click();
+ await expect(listen).toBeEnabled();
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/transitions/');
+ await expect(listen).toBeEnabled();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+ const mobileAudio=await listen.boundingBox();
+ expect(mobileAudio!.y+mobileAudio!.height).toBeLessThan(844);
+});
